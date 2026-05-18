@@ -12,7 +12,7 @@ IT professional with **2+ years of hands-on experience** in infrastructure, virt
 - 🎓 **B.Sc. Computer & Telecommunications Engineering** — Polytechnic University *(2018 – 2024)*
 - 📍 Boane, Mozambique
 - 🔭 Areas of interest: Cybersecurity · Cloud Computing (AWS/Azure) · Data Analysis
-- 📧 beula.henk@gmail.com
+- 📧 henkbeula@outlook.com
 
 ---
 
