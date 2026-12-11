@@ -16,10 +16,10 @@ const query = `query($login:String!){user(login:$login){contributionsCollection{
 
 const COLORS = {
   NONE: "#161b22",
-  FIRST_QUARTER: "#0e4429",
-  SECOND_QUARTER: "#006d32",
-  THIRD_QUARTER: "#26a641",
-  FOURTH_QUARTER: "#39d353",
+  FIRST_QUARTILE: "#0e4429",
+  SECOND_QUARTILE: "#006d32",
+  THIRD_QUARTILE: "#26a641",
+  FOURTH_QUARTILE: "#39d353",
 };
 
 async function main() {
