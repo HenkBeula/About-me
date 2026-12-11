@@ -72,7 +72,8 @@ Outside work I build small tools that solve real local problems, and I'm moving 
 ## 📊 GitHub stats
 
 <div align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=HenkBeula&theme=tokyonight" height="170" alt="GitHub profile details" />
+  <img src="assets/profile.svg" alt="GitHub profile stats (public and private)" />
+  <br/>
   <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=HenkBeula&theme=tokyonight" height="170" alt="Repos per language" />
   <br/>
   <img src="assets/contributions.svg" alt="Contributions in the last year (public and private)" />

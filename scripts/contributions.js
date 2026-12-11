@@ -11,8 +11,12 @@ if (!token) {
   process.exit(1);
 }
 
-const query = `query($login:String!){user(login:$login){contributionsCollection{
-  contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}`;
+const query = `query($login:String!){user(login:$login){
+  name login createdAt followers{totalCount}
+  repositories(privacy:PUBLIC,ownerAffiliations:OWNER){totalCount}
+  contributionsCollection{
+    totalCommitContributions totalPullRequestContributions totalIssueContributions restrictedContributionsCount
+    contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}`;
 
 const COLORS = {
   NONE: "#161b22",
@@ -66,6 +70,44 @@ ${labels}${days}${rects}
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, svg);
   console.log(`Wrote ${out} (${cal.totalContributions} contributions)`);
+
+  // Profile card
+  const u = json.data.user;
+  const cc = u.contributionsCollection;
+  const years = Math.max(1, Math.floor((Date.now() - new Date(u.createdAt)) / (365.25 * 864e5)));
+  const rows = [
+    ["Contributions (last year)", cal.totalContributions],
+    ["Commits", cc.totalCommitContributions],
+    ["Pull requests", cc.totalPullRequestContributions],
+    ["Issues", cc.totalIssueContributions],
+    ["Public repos", u.repositories.totalCount],
+    ["Followers", u.followers.totalCount],
+    ["Joined GitHub", `${years} years ago`],
+  ];
+  // Monthly bars from the calendar
+  const byMonth = {};
+  cal.weeks.forEach((w) => w.contributionDays.forEach((d) => { const k = d.date.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + d.contributionCount; }));
+  const keys = Object.keys(byMonth);
+  const max = Math.max(1, ...keys.map((k) => byMonth[k]));
+  const bw = 22, bg = 6, bx = 330, by = 150, bh = 90;
+  const bars = keys.map((k, i) => {
+    const h = Math.round((byMonth[k] / max) * bh);
+    const x = bx + i * (bw + bg);
+    return `<rect x="${x}" y="${by - h}" width="${bw}" height="${h || 1}" rx="3" fill="#39d353"><title>${byMonth[k]} in ${k}</title></rect><text x="${x + bw / 2}" y="${by + 14}" class="t" text-anchor="middle">${months[+k.slice(5) - 1][0]}</text>`;
+  }).join("");
+  const pw = bx + keys.length * (bw + bg) + 10;
+  const lines = rows.map((r, i) => `<text x="24" y="${64 + i * 24}" class="l">${r[0]}</text><text x="210" y="${64 + i * 24}" class="v" text-anchor="end">${r[1]}</text>`).join("");
+  const card = `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="236" viewBox="0 0 ${pw} 236" role="img" aria-label="Profile stats for ${u.login}">
+<style>.t{font:10px -apple-system,Segoe UI,sans-serif;fill:#8b949e}.h{font:600 16px -apple-system,Segoe UI,sans-serif;fill:#58a6ff}.l{font:13px -apple-system,Segoe UI,sans-serif;fill:#c9d1d9}.v{font:600 13px -apple-system,Segoe UI,sans-serif;fill:#39d353}</style>
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<text x="24" y="30" class="h">${u.login} (${u.name || u.login})</text>
+${lines}
+<text x="${bx}" y="30" class="t">contributions per month (public + private)</text>
+${bars}
+</svg>`;
+  const out2 = path.join(__dirname, "..", "assets", "profile.svg");
+  fs.writeFileSync(out2, card);
+  console.log(`Wrote ${out2}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
